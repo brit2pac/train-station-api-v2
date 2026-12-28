@@ -37,7 +37,7 @@ Requirements — Docker and Docker Compose.
 ```bash
 git clone https://github.com/brit2pac/train-station-api-v2.git
 cd train-station-api-v2
-cp '.env.sample  ' .env
+cp .env.sample .env
 docker compose up --build
 ```
 

@@ -1,8 +1,10 @@
+from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
-from django.contrib.auth import get_user_model
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -58,6 +60,15 @@ class OrderTests(APITestCase):
             ORDER_URL, self._payload((1, 99)), format="json"
         )
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_booking_past_journey_is_rejected(self):
+        self.journey.departure_time = timezone.now() - timedelta(minutes=1)
+        self.journey.save()
+        response = self.client.post(
+            ORDER_URL, self._payload((1, 5)), format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Ticket.objects.count(), 0)
 
     def test_user_sees_only_own_orders(self):
         Order.objects.create(user=self.other)

@@ -21,6 +21,21 @@ class UserApiTests(APITestCase):
         user = get_user_model().objects.get(username="new")
         self.assertTrue(user.check_password("pass12345"))
 
+    def test_register_rejects_duplicate_email_case_insensitively(self):
+        get_user_model().objects.create_user(
+            "existing", "same@test.com", "pass12345"
+        )
+        response = self.client.post(
+            REGISTER_URL,
+            {
+                "username": "another",
+                "email": "SAME@test.com",
+                "password": "pass12345",
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", response.data)
+
     def test_cannot_register_as_staff(self):
         payload = {
             "username": "x",

@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Station(models.Model):
@@ -130,6 +131,10 @@ class Ticket(models.Model):
     def clean(self):
         if not self.journey_id:
             return
+        if self.journey.departure_time < timezone.now():
+            raise ValidationError(
+                {"journey": "Tickets cannot be booked after departure."}
+            )
         train = self.journey.train
         if not 1 <= self.cargo <= train.cargo_num:
             raise ValidationError(
