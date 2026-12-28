@@ -86,6 +86,16 @@ class JourneySerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
+        train = attrs.get("train")
+        if (
+            self.instance
+            and train
+            and train.pk != self.instance.train_id
+            and self.instance.tickets.exists()
+        ):
+            raise serializers.ValidationError(
+                {"train": "A journey with sold tickets cannot change trains."}
+            )
         arrival = attrs.get(
             "arrival_time", getattr(self.instance, "arrival_time", None)
         )

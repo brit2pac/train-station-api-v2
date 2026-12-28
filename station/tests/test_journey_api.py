@@ -5,7 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from station.models import Ticket, Order
+from station.models import Ticket, Order, Train
 from station.tests.fixtures import JOURNEY_URL, sample_journey
 
 
@@ -66,6 +66,30 @@ class JourneyTests(APITestCase):
             url, {"arrival_time": arrival.isoformat()}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_cannot_change_train_after_ticket_is_sold(self):
+        order = Order.objects.create(user=self.user)
+        Ticket.objects.create(
+            cargo=1, seat=1, journey=self.journey, order=order
+        )
+        replacement = Train.objects.create(
+            name="IC-2",
+            cargo_num=1,
+            places_in_cargo=10,
+            train_type=self.journey.train.train_type,
+        )
+        staff = get_user_model().objects.create(
+            username="staff", is_staff=True
+        )
+        self.client.force_authenticate(staff)
+        response = self.client.patch(
+            reverse("station:journey-detail", args=[self.journey.pk]),
+            {"train": replacement.pk},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.journey.refresh_from_db()
+        self.assertNotEqual(self.journey.train_id, replacement.pk)
 
     def test_sold_ticket_prevents_deleting_journey_and_dependencies(self):
         order = Order.objects.create(user=self.user)

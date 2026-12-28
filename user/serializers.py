@@ -24,6 +24,11 @@ class UserSerializer(serializers.ModelSerializer):
             )
 
     def create(self, validated_data):
+        email = validated_data.get("email")
+        if get_user_model().objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError(
+                {"email": "A user with this email already exists."}
+            )
         temp_user = get_user_model()(
             username=validated_data.get("username", ""),
             email=validated_data.get("email", ""),
