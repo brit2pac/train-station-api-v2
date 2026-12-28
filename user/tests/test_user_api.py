@@ -51,3 +51,19 @@ class UserApiTests(APITestCase):
         res = self.client.get(ME_URL)
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data["username"], "u")
+
+    def test_register_rejects_weak_and_common_passwords(self):
+        weak_passwords = ["12345", "qwert", "12345678", "password"]
+        for password in weak_passwords:
+            with self.subTest(password=password):
+                payload = {
+                    "username": f"user_{password}",
+                    "email": "weak@test.com",
+                    "password": password,
+                }
+                res = self.client.post(REGISTER_URL, payload)
+                self.assertEqual(
+                    res.status_code, status.HTTP_400_BAD_REQUEST
+                )
+                self.assertIn("password", res.data)
+        self.assertEqual(get_user_model().objects.count(), 0)
