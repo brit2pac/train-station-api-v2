@@ -127,6 +127,38 @@ A passenger can list their orders with `GET /api/station/orders/`. To populate a
 
 The editable diagram is available in [draw.io format](docs/data-model.drawio). The diagram summarizes the Django models and their relationships, including the many-to-many crew assignment.
 
+### Environment variables
+
+Copy `.env.sample` to `.env` and fill in the values:
+
+| Variable | Required | Description |
+|---|---|---|
+| `SECRET_KEY` | **Yes** | Django secret key. The app will not start without it |
+| `DEBUG` | No | `1` enables debug mode. Defaults to `0` (off) |
+| `ALLOWED_HOSTS` | No | Comma-separated list of hosts. Defaults to `localhost,127.0.0.1` |
+| `POSTGRES_DB` | Docker | Database name |
+| `POSTGRES_USER` | Docker | Database user |
+| `POSTGRES_PASSWORD` | Docker | Database password |
+| `POSTGRES_HOST` | Docker | `db` when running in Docker. If unset, SQLite is used |
+| `POSTGRES_PORT` | No | Defaults to `5432` |
+
+Generate a secret key:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+> **Note:** `DEBUG` is off by default. For local development set `DEBUG=1`,
+> otherwise static files for the admin panel are not served.
+
+When running **without Docker**, export the variables in your terminal first:
+
+```bash
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+export DEBUG=1
+python manage.py runserver
+```
+
 ## API screenshots
 
 ### Swagger overview
